@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>YouTube RAG Chatbot</title>
+
+  <style>
+    body{
+      margin:0;
+      font-family:Arial;
+      background:#343541;
+      color:white;
+    }
+
+    .container{
+      display:flex;
+      flex-direction:column;
+      height:100vh;
+    }
+
+    .top{
+      padding:15px;
+      background:#202123;
+      display:flex;
+      gap:10px;
+    }
+
+    input{
+      padding:12px;
+      border:none;
+      border-radius:8px;
+      width:100%;
+    }
+
+    button{
+      padding:12px 20px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      background:#10a37f;
+      color:white;
+      font-weight:bold;
+    }
+
+    .chat{
+      flex:1;
+      overflow-y:auto;
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      gap:15px;
+    }
+
+    .user{
+      align-self:flex-end;
+      background:#10a37f;
+      padding:12px;
+      border-radius:12px;
+      max-width:70%;
+    }
+
+    .bot{
+      align-self:flex-start;
+      background:#444654;
+      padding:12px;
+      border-radius:12px;
+      max-width:70%;
+    }
+
+    .bottom{
+      display:flex;
+      padding:15px;
+      background:#202123;
+      gap:10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="top">
+    <input type="text" id="videoUrl" placeholder="Paste YouTube URL">
+    <button onclick="loadVideo()">Load Video</button>
+  </div>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="bottom">
+    <input type="text" id="question" placeholder="Ask something...">
+    <button onclick="askQuestion()">Send</button>
+  </div>
+
+</div>
+
+<script>
+
+async function loadVideo(){
+
+    let url = document.getElementById("videoUrl").value;
+
+    let response = await fetch("/load",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            url:url
+        })
+    });
+
+    let data = await response.json();
+
+    alert(data.message);
+}
+
+async function askQuestion(){
+
+    let questionInput = document.getElementById("question");
+
+    let question = questionInput.value;
+
+    if(question.trim()==="") return;
+
+    let chat = document.getElementById("chat");
+
+    chat.innerHTML += `
+      <div class="user">${question}</div>
+    `;
+
+    questionInput.value="";
+
+    let response = await fetch("/ask",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            question:question
+        })
+    });
+
+    let data = await response.json();
+
+    chat.innerHTML += `
+      <div class="bot">${data.answer}</div>
+    `;
+
+    chat.scrollTop = chat.scrollHeight;
+}
+
+</script>
+
+</body>
+</html>
